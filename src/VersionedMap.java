@@ -1,4 +1,5 @@
 import java.util.HashMap;
+import java.util.function.UnaryOperator;
 
 public class VersionedMap<K,V> {
 
@@ -24,6 +25,18 @@ public class VersionedMap<K,V> {
             MapCommand<K, V> command
     ){
         return command.execute(internalMap);
+    }
+
+    public Change<K,V> put(K key, V value){
+        return execute(new PutCommand<>(key,value));
+    }
+
+    public Change<K,V> remove(K key){
+        return execute(new RemoveCommand<>(key));
+    }
+
+    public Change<K,V> transform(K key, UnaryOperator<V> transformation){
+        return execute(new TransformCommand<>(key, transformation));
     }
 
 }
