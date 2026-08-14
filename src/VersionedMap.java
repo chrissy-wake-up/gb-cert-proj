@@ -5,6 +5,8 @@ public class VersionedMap<K,V> {
 
     final private HashMap<K,V> internalMap;
 
+    ChangeNode<K,V> lastChange = new ChangeNode<>(null,null);
+
     public VersionedMap() {
         this.internalMap = new HashMap<>();
     }
@@ -24,9 +26,17 @@ public class VersionedMap<K,V> {
     public Change<K, V> execute(
             MapCommand<K, V> command
     ){
-        return command.execute(internalMap);
+        Change<K, V> ret = command.execute(internalMap);
+        lastChange = new ChangeNode<K,V>(ret,lastChange);
+        return ret;
     }
 
+    public Change<K, V> executeNoLastChange(
+            MapCommand<K, V> command
+    ){
+        Change<K, V> ret = command.execute(internalMap);
+        return ret;
+    }
     public Change<K,V> put(K key, V value){
         return execute(new PutCommand<>(key,value));
     }
@@ -37,6 +47,24 @@ public class VersionedMap<K,V> {
 
     public Change<K,V> transform(K key, UnaryOperator<V> transformation){
         return execute(new TransformCommand<>(key, transformation));
+    }
+
+    public void undo(){
+        if (lastChange.change==null){
+            throw new NothingToUndoException("no command left to undo");
+        }
+        MapCommand<K,V> undoCommand = lastChange.reverse();
+        executeNoLastChange(undoCommand);
+        lastChange=lastChange.pre;
+    }
+
+    public void redo(){
+        if (lastChange.getNext()==null){
+            throw new NothingToRedoException("no command left to redo");
+        }
+        MapCommand<K,V> redoCommand = lastChange.getNext().recreate();
+        executeNoLastChange(redoCommand);
+        lastChange=lastChange.getNext();
     }
 
 }
