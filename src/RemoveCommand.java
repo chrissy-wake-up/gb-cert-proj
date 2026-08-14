@@ -10,8 +10,8 @@ public class RemoveCommand<K,V> extends MapCommand<K,V> {
         if (!currentValues.containsKey(getKey())){
             throw new MissingKeyException("no key to remove");
         }
-        currentValues.remove(getKey());
         EntryState<V> before = new EntryState<>(currentValues.get(getKey()));
+        currentValues.remove(getKey());
         EntryState<V> after = new EntryState<>();
         return new Change<>(getKey(),before,after,Operation.REMOVE);
     }
