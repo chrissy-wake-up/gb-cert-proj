@@ -1,5 +1,9 @@
 public enum Operation {
-    PUT,
-    REMOVE,
-    TRANSFORM;
+    PUT(false),
+    REMOVE(true),
+    TRANSFORM(true);
+    public final boolean requiresExistingKey;
+    private Operation(boolean requiresExistingKey){
+        this.requiresExistingKey=requiresExistingKey;
+    }
 }
