@@ -1,4 +1,6 @@
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 public class VersionedMap<K,V> {
@@ -67,4 +69,24 @@ public class VersionedMap<K,V> {
         lastChange=lastChange.getNext();
     }
 
+    public void executeAll(
+            Collection<? extends MapCommand<K, V>> commands,
+            Consumer<? super Change<K, V>> successHandler,
+            Consumer<? super MapException> errorHandler
+    ){
+        for (MapCommand<K,V> command:commands){
+            try {
+                Change<K, V> change = execute(command);
+                successHandler.accept(change);
+            } catch (MapException e) {
+                errorHandler.accept(e);
+            }
+        }
+    }
+
+
+    //for testing purposes (does not include the command history)
+    public String toString(){
+        return internalMap.toString();
+    }
 }
