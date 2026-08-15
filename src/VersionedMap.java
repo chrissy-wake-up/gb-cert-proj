@@ -33,7 +33,7 @@ public class VersionedMap<K,V> {
         return ret;
     }
 
-    public Change<K, V> executeNoLastChange(
+    private Change<K, V> executeNoLastChange(
             MapCommand<K, V> command
     ){
         Change<K, V> ret = command.execute(internalMap);
