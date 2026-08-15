@@ -1,16 +1,17 @@
 import java.util.function.Function;
+import java.util.function.Supplier;
 
-public record Test<M>(String name,Object expectedValue, M input, Function<M,Object> test) {
+public record Test(String name,Object expectedValue, Supplier<Object> test) {
     public boolean runTest(){
         if (expectedValue instanceof Exception){
             Object value;
             try{
-                test.apply(input);
+                test.get();
                 value = null;
             } catch(Exception e){
                 value = e;
             }
-            if (expectedValue == value) {
+            if (value==null?false:expectedValue.getClass().isAssignableFrom(value.getClass()) ) {
                 System.out.println("\033[0;32m" + name + " passed\033[0m");
                 return true;
             } else {
@@ -19,8 +20,14 @@ public record Test<M>(String name,Object expectedValue, M input, Function<M,Obje
             }
         }
         else{
-            Object value = test.apply(input);
-            if (expectedValue == value) {
+            Object value;
+            try {
+                value = test.get();
+            } catch (Exception e) {
+                System.out.println("\033[0;31m" + name + " failed, got unexpected exception\033[0m");
+                return false;
+            }
+            if (value==null?expectedValue==null:expectedValue.equals(value)) {
                 System.out.println("\033[0;32m" + name + " passed\033[0m");
                 return true;
             } else {
